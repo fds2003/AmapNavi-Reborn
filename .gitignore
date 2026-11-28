@@ -13,3 +13,7 @@ captures/
 *.ap_
 *.aab
 *.dex
+
+# 车机日志备份与工作流临时目录
+/logs/
+/.spec-workflow/
