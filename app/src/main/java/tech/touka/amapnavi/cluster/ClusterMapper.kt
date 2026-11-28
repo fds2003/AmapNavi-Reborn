@@ -67,7 +67,7 @@ object ClusterMapper {
      */
     fun formatCompass(bearing: Int): Int {
         if (bearing !in 0..360) return 0
-        val code = ((360 - bearing) / 22.5f).toInt() * 3
+        val code = (((360 - bearing) / 22.5f) + 0.5f).toInt() * 3
         return if (code > 47) 0 else code
     }
 
@@ -92,23 +92,39 @@ object ClusterMapper {
      * 故全部左右成对码位互换（直行/掉头/目的地不受影响）：
      *   ICON=3 <-> 4（主要左右转）、5/16 <-> 6（左前/右前）、7 <-> 8（左后/右后）
      */
-    fun mapTurnType(icon: Int, experimental: Boolean = false): Int = when (icon) {
-        2, 10, 18, 19 -> 65
-        3 -> 67
-        4 -> 70
-        5, 16 -> 66
-        6 -> 71
-        7 -> 68
-        8 -> 69
-        9 -> 72
-        13 -> 112
-        11 -> if (experimental) 96 else 255     // 进入环岛
-        12 -> if (experimental) 97 else 255     // 离开环岛
-        14 -> if (experimental) 212 else 255    // 收费站
-        15 -> if (experimental) 178 else 255    // 驶出匝道
-        17 -> if (experimental) 66 else 255     // 靠右
-        20 -> if (experimental) 178 else 255    // 驶出高速
-        else -> 255
+    fun mapTurnType(icon: Int, experimental: Boolean = false): Int {
+        // 高德新版码 → 旧版码归一化（反编译 GuideInfoProtocolData 确认）：
+        //   switchIcon: 65≡4、66≡5；convertIcon: 21/22/24≡11、23≡12、25/26/28≡17、27≡18。
+        //   50-54≡左转、55-59≡右转：依据百度 convertMapAutoTypeToDisplayType 交叉推断，待实车逐码复核。
+        val normalized = when (icon) {
+            65 -> 4
+            66 -> 5
+            21, 22, 24 -> 11
+            23 -> 12
+            25, 26, 28 -> 17
+            27 -> 18
+            in 50..54 -> 4
+            in 55..59 -> 3
+            else -> icon
+        }
+        return when (normalized) {
+            2, 10, 18, 19 -> 65
+            3 -> 67
+            4 -> 70
+            5, 16 -> 66
+            6 -> 71
+            7 -> 68
+            8 -> 69
+            9 -> 72
+            13 -> 112
+            11 -> if (experimental) 96 else 255     // 进入环岛
+            12 -> if (experimental) 97 else 255     // 离开环岛
+            14 -> if (experimental) 212 else 255    // 收费站
+            15 -> if (experimental) 178 else 255    // 驶出匝道
+            17 -> if (experimental) 66 else 255     // 靠右
+            20 -> if (experimental) 178 else 255    // 驶出高速
+            else -> 255
+        }
     }
 
     data class Distance(val distVal: Int, val scale: Int, val frac: Int)

@@ -44,7 +44,20 @@ class ClusterMapperTest {
         assertEquals(255, ClusterMapper.mapTurnType(14))
         assertEquals(255, ClusterMapper.mapTurnType(17))
         assertEquals(255, ClusterMapper.mapTurnType(20))
-        assertEquals(255, ClusterMapper.mapTurnType(99))
+        assertEquals(255, ClusterMapper.mapTurnType(21))   // 21-64 未定义区
+    }
+
+    @Test
+    fun `高德新版码归一化`() {
+        // 反编译 switchIcon 确认：65≡4、66≡5；convertIcon：21/22/24≡11、23≡12、25/26/28≡17、27≡18
+        assertEquals(70, ClusterMapper.mapTurnType(65))   // 65≡4 左转 → 70
+        assertEquals(66, ClusterMapper.mapTurnType(66))   // 66≡5 右前 → 66
+        assertEquals(96, ClusterMapper.mapTurnType(21, experimental = true))   // 21≡11 进入环岛 → 96
+        assertEquals(97, ClusterMapper.mapTurnType(23, experimental = true))   // 23≡12 驶出环岛 → 97
+        assertEquals(65, ClusterMapper.mapTurnType(27))    // 27≡18 直行 → 65
+        // 百度 convertMapAutoTypeToDisplayType 交叉推断（待实车逐码复核）
+        assertEquals(67, ClusterMapper.mapTurnType(55))   // 55≡3 右转 → 67
+        assertEquals(70, ClusterMapper.mapTurnType(50))   // 50≡4 左转 → 70
     }
 
     @Test

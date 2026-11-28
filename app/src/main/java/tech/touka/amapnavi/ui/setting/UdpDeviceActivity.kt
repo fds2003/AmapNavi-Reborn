@@ -26,6 +26,8 @@ class UdpDeviceActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
     private lateinit var lvDevices: ListView
     private lateinit var btnScan: Button
+    private lateinit var etManualIp: EditText
+    private lateinit var btnManualConnect: Button
     private var isScanning = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +42,21 @@ class UdpDeviceActivity : AppCompatActivity() {
         tvStatus = findViewById(R.id.tv_device_scan_status)
         lvDevices = findViewById(R.id.lv_devices)
         btnScan = findViewById(R.id.btn_scan_toggle)
+        etManualIp = findViewById(R.id.et_manual_ip)
+        btnManualConnect = findViewById(R.id.btn_manual_connect)
+
+        btnManualConnect.setOnClickListener {
+            val ip = etManualIp.text.toString().trim()
+            if (ip.isBlank()) {
+                Toast.makeText(this, "请输入 C3 的 IP 地址", Toast.LENGTH_SHORT).show()
+            } else if (!ip.matches(Regex("\\d{1,3}(\\.\\d{1,3}){3}"))) {
+                Toast.makeText(this, "IP 格式不正确", Toast.LENGTH_SHORT).show()
+            } else {
+                RelayEngine.get(this).updateTargetDevice(ip)
+                Toast.makeText(this, "已手动连接 C3: $ip", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        }
 
         findViewById<Button>(R.id.btn_device_back).setOnClickListener {
             finish()

@@ -52,7 +52,7 @@ class ClusterPublisher(
     private data class NavSnapshot(val navi: NaviState, val receivedAt: Long)
 
     @Volatile
-    private var navSnapshot = NavSnapshot(NaviState(), 0L)
+    private var navSnapshot = NavSnapshot(NaviState(), clock())
 
     private var state = ClusterState.RELEASED
 
@@ -101,7 +101,7 @@ class ClusterPublisher(
                 lastIdleLogAt = now
                 dbg("IDLE", "总开关关闭(settings.enabled=false)，仪表通道不发帧")
             }
-            if (state != ClusterState.RELEASED) release(now)
+            if (state != ClusterState.RELEASED) release()
             return
         }
 
@@ -120,7 +120,7 @@ class ClusterPublisher(
             }
             if (state != ClusterState.RELEASED) {
                 dbg("RELEASE", "navValid=${snap.navi.navValid} age=${now - snap.receivedAt}ms")
-                release(now)
+                release()
             }
             return
         }
@@ -143,10 +143,10 @@ class ClusterPublisher(
         sendSpeedIfNeeded(frame.speed, now)
         sendEstIfNeeded(frame.est, now)
         sendTextIfNeeded(frame.text, now)
-        publishState(now)
+        publishState()
     }
 
-    fun release(now: Long = clock()) {
+    fun release() {
         if (state == ClusterState.RELEASED) return
         state = ClusterState.RELEASING
         val ok = listOf(
@@ -163,7 +163,7 @@ class ClusterPublisher(
         lastEst = null
         lastText = null
         lastSentSpeed = 0
-        publishState(now)
+        publishState()
     }
 
     fun sendTestFrame(now: Long = clock()) {
@@ -174,7 +174,7 @@ class ClusterPublisher(
             transport.sendText(TextFrame("测试路名"))
         ).all { it }
         if (ok) lastSentAt(now) else fail("test frame failed")
-        publishState(now)
+        publishState()
     }
 
     /** 标定用：直接发一个指定 displayType 的 TBT 帧，不经过图标映射/开关。 */
@@ -187,7 +187,7 @@ class ClusterPublisher(
         } else {
             fail("calibration send failed")
         }
-        publishState(now)
+        publishState()
         return ok
     }
 
@@ -263,7 +263,7 @@ class ClusterPublisher(
         _status.value = _status.value.copy(lastError = message)
     }
 
-    private fun publishState(now: Long) {
+    private fun publishState() {
         _status.value = _status.value.copy(
             state = state,
             lastTbt = lastTbt?.let { "type=${it.displayType}" } ?: _status.value.lastTbt,

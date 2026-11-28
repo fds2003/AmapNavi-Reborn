@@ -102,6 +102,39 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- 3.5 手动 IP 绑定 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <EditText
+            android:id="@+id/et_manual_ip"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="手动输入 C3 IP，如 192.168.43.182"
+            android:inputType="text"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:textSize="14sp"
+            android:background="#1A1A1A"
+            android:padding="8dp" />
+
+        <Button
+            android:id="@+id/btn_manual_connect"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="#43A047"
+            android:text="连接"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp" />
+    </LinearLayout>
+
     <!-- 4. 卡片式设备列表 (Card ListView) -->
     <LinearLayout
         android:layout_width="match_parent"

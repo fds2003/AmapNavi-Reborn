@@ -13,6 +13,7 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.net.SocketTimeoutException
 
 /** 已发现的 C3 设备。 */
@@ -67,11 +68,9 @@ class UdpDeviceDiscovery(
         socket = localSocket
         val probeBytes = "{\"cmd\":\"discover\",\"port\":$localPort}".toByteArray(Charsets.UTF_8)
         val pingBytes = "c3_ping".toByteArray(Charsets.UTF_8)
-        val probeTarget = try {
-            InetAddress.getByName("255.255.255.255")
-        } catch (e: Exception) {
-            null
-        }
+        // 车机开热点（AP 模式）会拦截 255.255.255.255 全局广播，但子网定向广播（如 192.168.43.255）
+        // 与单播是通的。故枚举所有网卡的广播地址逐一发探针，并保留全局广播兜底。
+        val probeTargets = collectBroadcastTargets()
         val buffer = ByteArray(2048)
         var lastProbeMs = 0L
         var lastNotifiedIp: String? = null
@@ -79,13 +78,15 @@ class UdpDeviceDiscovery(
         try {
             while (currentCoroutineContext().isActive) {
                 val now = System.currentTimeMillis()
-                if (probeTarget != null && now - lastProbeMs >= probeIntervalMs) {
+                if (now - lastProbeMs >= probeIntervalMs) {
                     lastProbeMs = now
-                    try {
-                        localSocket.send(DatagramPacket(probeBytes, probeBytes.size, probeTarget, probePort))
-                        localSocket.send(DatagramPacket(pingBytes, pingBytes.size, probeTarget, probePort))
-                        localSocket.send(DatagramPacket(pingBytes, pingBytes.size, probeTarget, localPort))
-                    } catch (e: Exception) {
+                    for (target in probeTargets) {
+                        try {
+                            localSocket.send(DatagramPacket(probeBytes, probeBytes.size, target, probePort))
+                            localSocket.send(DatagramPacket(pingBytes, pingBytes.size, target, probePort))
+                            localSocket.send(DatagramPacket(pingBytes, pingBytes.size, target, localPort))
+                        } catch (e: Exception) {
+                        }
                     }
                 }
                 val packet = DatagramPacket(buffer, buffer.size)
@@ -113,6 +114,27 @@ class UdpDeviceDiscovery(
             }
             socket = null
         }
+    }
+
+    /** 枚举所有启用网卡的广播地址，并兜底全局广播 255.255.255.255。 */
+    private fun collectBroadcastTargets(): List<InetAddress> {
+        val targets = linkedSetOf<InetAddress>()
+        try {
+            val ifaces = NetworkInterface.getNetworkInterfaces()
+            while (ifaces.hasMoreElements()) {
+                val iface = ifaces.nextElement()
+                if (!iface.isUp) continue
+                for (addr in iface.interfaceAddresses) {
+                    addr.broadcast?.let { targets.add(it) }
+                }
+            }
+        } catch (_: Exception) {
+        }
+        try {
+            targets.add(InetAddress.getByName("255.255.255.255"))
+        } catch (_: Exception) {
+        }
+        return targets.toList()
     }
 
     private fun parseResponse(packet: DatagramPacket): C3Device? {
