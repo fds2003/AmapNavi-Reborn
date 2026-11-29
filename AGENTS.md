@@ -12,14 +12,15 @@
 - 核心逻辑（`ClusterMapper`、`OvertakeStateMachine`、`AmapBroadcastCodec`、`CarrotTelemetryParser` 等）必须有对应单测覆盖。
 - 禁止：跳过测试、`test.skip`、只写实现不写测试。
 
-## 2. 结合 C3 项目代码（车机↔C3 相关功能）
+## 2. 结合 C3 项目代码（强制，任何开发/修复）
 
-**凡涉及车机↔C3 协同（UDP 7705/7706、遥测字段、变道/超车语义），必须结合 C3 端代码确认。**
+**无论开发新功能还是修复问题，都必须结合 C3 端代码（`E:\code\cp-custo-amap`）一起分析。**
 
 - C3 端仓库：`E:\code\cp-custo-amap`（分支 `cp-custo-amap`）。
 - 关键文件：`selfdrive/carrot/amap_navi.py`（协同协议、遥测字段）、`selfdrive/carrot/carrot_man.py`。
-- 协议字段语义（如 `atc_state`、盲区标志、`laneChangeState`）以 **C3 端实际实现为准**，不得凭猜。
-- 两端改动要同步：车机端改了字段/端口，C3 端要对应改，并在两端各跑测试。
+- 协议字段语义、字段名、端口、状态码（如 `atc_state`、`desire_speed`、盲区标志）以 **C3 端实际实现为准**，不得凭猜。
+- 改车机端前，先查 C3 端对应实现；两端改动要同步，并在两端各跑测试。
+- 反面案例：车机曾解析 `v_cruise_kph`/`v_ego_kph`，而 C3 实际发 `desire_speed`/`vego`，导致车速与巡航速度长期显示 0 —— 就是没结合 C3 代码的代价。
 
 ## 3. 编译环境
 
