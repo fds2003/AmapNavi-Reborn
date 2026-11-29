@@ -70,7 +70,9 @@ class RelayEngine private constructor(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val settingsRepository = UserSettingsRepository.getInstance(appContext)
-    private val soundEngine = SoundFeedbackEngine(appContext)
+    private val soundEngine = SoundFeedbackEngine(appContext) {
+        settingsRepository.getBoolean(UserSettingsRepository.KEY_APP_SPEAK, true)
+    }
     private val decoder = AmapBroadcastDecoder()
     /** R-9：匝道参数接入设置页——目标速度与起始距离随设置页保存值生效。 */
     private val rampSpeedPlanner = RampSpeedPlanner(
@@ -171,6 +173,10 @@ class RelayEngine private constructor(context: Context) {
     /** 侧后盲区/侧向来车提醒（方案 A）：carStateFlow 上监测，上升沿发声。 */
     private var sideReminderJob: Job? = null
     private var sideReminderActive = false
+    private var lastWatchoutAt = 0L
+
+    /** CAR_WATCHOUT 冷却时间：盲区标志抖动时不重复刷音。 */
+    private val watchoutCooldownMs = 5_000L
 
     /** 遥测心跳：tick 只在收包时运行，断流必须由独立线程发现 */
     private val telemetryWatchdog = TelemetryWatchdog(TELEMETRY_TIMEOUT_MS)
@@ -323,8 +329,10 @@ class RelayEngine private constructor(context: Context) {
             _carStateFlow.collect { car ->
                 val active = car.leftBlindspot || car.rightBlindspot ||
                     car.lidarLeftRearBlind || car.lidarRightRearBlind
-                if (active && !sideReminderActive) {
+                val now = SystemClock.elapsedRealtime()
+                if (active && !sideReminderActive && now - lastWatchoutAt >= watchoutCooldownMs) {
                     soundEngine.play(SoundEvent.CAR_WATCHOUT)
+                    lastWatchoutAt = now
                 }
                 sideReminderActive = active
             }

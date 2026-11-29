@@ -11,7 +11,10 @@ import java.util.Collections
  *
  * 全面采用 SoundPool 内存预加载（替代高延迟的 MediaPlayer），8 大核心音效 <10ms 瞬时发声。
  */
-class SoundFeedbackEngine(context: Context) {
+class SoundFeedbackEngine(
+    context: Context,
+    private val enabledProvider: () -> Boolean = { true }
+) {
 
     companion object {
         private const val MAX_STREAMS = 4
@@ -43,6 +46,7 @@ class SoundFeedbackEngine(context: Context) {
     }
 
     fun play(event: SoundEvent) {
+        if (!enabledProvider()) return
         val soundId = soundIds[event.fileName] ?: return
         if (!loadedIds.contains(soundId)) return
         soundPool.play(soundId, 1.0f, 1.0f, 1, 0, 1.0f)
