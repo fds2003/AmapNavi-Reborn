@@ -33,7 +33,9 @@ class UdpDeviceDiscovery(
     private val onDeviceFound: (C3Device) -> Unit,
     private val localPort: Int = PORT_LOCAL,
     private val probePort: Int = PORT_PROBE,
-    private val probeIntervalMs: Long = 5000L
+    // C3 端 _clean_clients_thread 要求 client last_seen < 1 秒（amap_navi.py:1733），
+    // 探针间隔必须 < 1 秒，否则 C3 会超时清除 client 导致遥测中断。
+    private val probeIntervalMs: Long = 800L
 ) {
 
     companion object {
