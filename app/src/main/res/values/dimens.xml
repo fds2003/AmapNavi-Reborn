@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ============================================================
-         库斯途车机专用尺寸规范
-         屏幕：960 × 1280 @ 160dpi（mdpi，1dp = 1px），竖屏中控
-         视距：驾驶员距屏约 50–70cm，字号需比手机大 1.5–2 倍
+         默认尺寸（手机/小屏，宽度 < 600dp，如验证机 360dp）
+         车机大屏（960×1280）另有 values-w600dp/dimens.xml 覆盖
          ============================================================ -->
 
-    <!-- 字号档位（车机 mdpi 低密度，字号需比手机大得多） -->
-    <dimen name="text_hero">76sp</dimen>      <!-- 核心数据：车速、倒计时大字 -->
-    <dimen name="text_title">40sp</dimen>     <!-- 页面标题 -->
-    <dimen name="text_large">32sp</dimen>     <!-- 重要信息：路名/距离/连接状态 -->
-    <dimen name="text_body">24sp</dimen>      <!-- 正文：设置项、按钮、常规数据 -->
-    <dimen name="text_small">18sp</dimen>     <!-- 辅助说明、次要标注 -->
+    <!-- 字号档位（小屏） -->
+    <dimen name="text_hero">44sp</dimen>      <!-- 核心数据：车速大字 -->
+    <dimen name="text_title">22sp</dimen>     <!-- 页面标题 -->
+    <dimen name="text_large">18sp</dimen>     <!-- 重要信息 -->
+    <dimen name="text_body">16sp</dimen>      <!-- 正文 -->
+    <dimen name="text_small">13sp</dimen>     <!-- 辅助说明 -->
 
-    <!-- 间距档位 -->
-    <dimen name="space_xs">6dp</dimen>
-    <dimen name="space_s">8dp</dimen>
-    <dimen name="space_m">12dp</dimen>
-    <dimen name="space_l">16dp</dimen>
-    <dimen name="space_xl">24dp</dimen>
+    <!-- 间距档位（小屏） -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">6dp</dimen>
+    <dimen name="space_m">8dp</dimen>
+    <dimen name="space_l">12dp</dimen>
+    <dimen name="space_xl">16dp</dimen>
 
-    <!-- 控件高度 -->
-    <dimen name="button_height">52dp</dimen>  <!-- 车机触控友好高度 -->
-    <dimen name="header_height">56dp</dimen>
+    <!-- 控件高度（小屏） -->
+    <dimen name="button_height">44dp</dimen>
+    <dimen name="header_height">44dp</dimen>
 </resources>
