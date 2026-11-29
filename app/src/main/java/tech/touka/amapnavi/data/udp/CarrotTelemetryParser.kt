@@ -15,8 +15,8 @@ object CarrotTelemetryParser {
     fun parse(payload: String): CarState {
         return CarState(
             isOnroad = scanBool(payload, "\"IsOnroad\":", false),
-            vEgo = scanInt(payload, "\"v_ego_kph\":", scanInt(payload, "\"v_ego\":", 0)),
-            vCruise = scanInt(payload, "\"v_cruise_kph\":", 0),
+            vEgo = scanInt(payload, "\"vego\":", scanInt(payload, "\"v_ego_kph\":", scanInt(payload, "\"v_ego\":", 0))),
+            vCruise = scanInt(payload, "\"desire_speed\":", scanInt(payload, "\"v_cruise_kph\":", 0)),
             active = scanBool(payload, "\"active\":", false),
             engaged = scanBool(payload, "\"engaged\":", false),
             steerAngle = scanFloat(payload, "\"steer_angle\":", 0.0f),
@@ -105,8 +105,8 @@ object CarrotTelemetryParser {
     fun parse(json: JSONObject): CarState {
         return CarState(
             isOnroad = json.optInt("IsOnroad", 0) == 1,
-            vEgo = json.optInt("v_ego_kph", 0),
-            vCruise = json.optInt("v_cruise_kph", 0),
+            vEgo = json.optInt("vego", json.optInt("v_ego_kph", 0)),
+            vCruise = json.optInt("desire_speed", json.optInt("v_cruise_kph", 0)),
             active = json.optBoolean("active", false),
             engaged = json.optBoolean("engaged", false),
             steerAngle = json.optDouble("steer_angle", 0.0).toFloat(),
