@@ -137,7 +137,7 @@ class ClusterPublisherTest {
 
         p.onNaviState(navi(tbt = 800, icon = 4), 1_600L)
         p.tick(1_600L)
-        assertTrue(t.calls.any { it.startsWith("tbt:70:800:0:0") })
+        assertTrue(t.calls.any { it.startsWith("tbt:71:800:0:0") })
     }
 
     @Test

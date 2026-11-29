@@ -21,24 +21,24 @@ class ClusterMapperTest {
 
     @Test
     fun `高德ICON映射到HSAE显示码`() {
-        assertEquals(65, ClusterMapper.mapTurnType(2))
-        assertEquals(65, ClusterMapper.mapTurnType(10))
-        assertEquals(65, ClusterMapper.mapTurnType(18))
-        assertEquals(65, ClusterMapper.mapTurnType(19))
-        assertEquals(67, ClusterMapper.mapTurnType(3))
-        assertEquals(70, ClusterMapper.mapTurnType(4))
-        assertEquals(66, ClusterMapper.mapTurnType(5))
-        assertEquals(66, ClusterMapper.mapTurnType(16))
-        assertEquals(71, ClusterMapper.mapTurnType(6))
-        assertEquals(68, ClusterMapper.mapTurnType(7))
-        assertEquals(69, ClusterMapper.mapTurnType(8))
-        assertEquals(72, ClusterMapper.mapTurnType(9))
+        assertEquals(70, ClusterMapper.mapTurnType(2))    // 左转
+        assertEquals(65, ClusterMapper.mapTurnType(10))   // 途经点→直行
+        assertEquals(65, ClusterMapper.mapTurnType(18))   // 直行
+        assertEquals(65, ClusterMapper.mapTurnType(19))   // 直行
+        assertEquals(67, ClusterMapper.mapTurnType(3))    // 右转
+        assertEquals(71, ClusterMapper.mapTurnType(4))    // 左前
+        assertEquals(66, ClusterMapper.mapTurnType(5))    // 右前
+        assertEquals(66, ClusterMapper.mapTurnType(16))   // 服务区
+        assertEquals(69, ClusterMapper.mapTurnType(6))    // 左后
+        assertEquals(68, ClusterMapper.mapTurnType(7))    // 右后
+        assertEquals(72, ClusterMapper.mapTurnType(8))    // 掉头
+        assertEquals(96, ClusterMapper.mapTurnType(9, experimental = true))  // 环岛
     }
 
     @Test
     fun `未知ICON一律255`() {
         assertEquals(255, ClusterMapper.mapTurnType(0))
-        assertEquals(255, ClusterMapper.mapTurnType(1))
+        assertEquals(65, ClusterMapper.mapTurnType(1))   // 直行
         assertEquals(255, ClusterMapper.mapTurnType(11))
         assertEquals(255, ClusterMapper.mapTurnType(12))
         assertEquals(255, ClusterMapper.mapTurnType(14))
@@ -50,14 +50,14 @@ class ClusterMapperTest {
     @Test
     fun `高德新版码归一化`() {
         // 反编译 switchIcon 确认：65≡4、66≡5；convertIcon：21/22/24≡11、23≡12、25/26/28≡17、27≡18
-        assertEquals(70, ClusterMapper.mapTurnType(65))   // 65≡4 左转 → 70
+        assertEquals(71, ClusterMapper.mapTurnType(65))   // 65≡4 左前 → 71
         assertEquals(66, ClusterMapper.mapTurnType(66))   // 66≡5 右前 → 66
         assertEquals(96, ClusterMapper.mapTurnType(21, experimental = true))   // 21≡11 进入环岛 → 96
         assertEquals(97, ClusterMapper.mapTurnType(23, experimental = true))   // 23≡12 驶出环岛 → 97
         assertEquals(65, ClusterMapper.mapTurnType(27))    // 27≡18 直行 → 65
         // 百度 convertMapAutoTypeToDisplayType 交叉推断（待实车逐码复核）
         assertEquals(67, ClusterMapper.mapTurnType(55))   // 55≡3 右转 → 67
-        assertEquals(70, ClusterMapper.mapTurnType(50))   // 50≡4 左转 → 70
+        assertEquals(70, ClusterMapper.mapTurnType(50))   // 50≡2 左转 → 70
     }
 
     @Test

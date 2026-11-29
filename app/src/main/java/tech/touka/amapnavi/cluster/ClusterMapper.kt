@@ -88,9 +88,8 @@ object ClusterMapper {
      * 已标定项直接启用；环岛/收费站/匝道等未标定项只有打开 experimental 才发候选码，
      * 默认一律 255，避免盲发错误箭头。
      *
-     * 左右镜像：实车（HSAE 车机）观察发现仪表箭头左右与高德地图相反，
-     * 故全部左右成对码位互换（直行/掉头/目的地不受影响）：
-     *   ICON=3 <-> 4（主要左右转）、5/16 <-> 6（左前/右前）、7 <-> 8（左后/右后）
+     * 高德码制 = 文档 14（实车 2026-11-29 确认：2=左转、3=右转）。
+     * 之前的"左右镜像"判断有误，已按文档 14 原码制重写。
      */
     fun mapTurnType(icon: Int, experimental: Boolean = false): Int {
         // 高德新版码 → 旧版码归一化（反编译 GuideInfoProtocolData 确认）：
@@ -103,26 +102,29 @@ object ClusterMapper {
             23 -> 12
             25, 26, 28 -> 17
             27 -> 18
-            in 50..54 -> 4
+            in 50..54 -> 2
             in 55..59 -> 3
             else -> icon
         }
         return when (normalized) {
-            2, 10, 18, 19 -> 65
-            3 -> 67
-            4 -> 70
-            5, 16 -> 66
-            6 -> 71
-            7 -> 68
-            8 -> 69
-            9 -> 72
-            13 -> 112
-            11 -> if (experimental) 96 else 255     // 进入环岛
-            12 -> if (experimental) 97 else 255     // 离开环岛
-            14 -> if (experimental) 212 else 255    // 收费站
-            15 -> if (experimental) 178 else 255    // 驶出匝道
-            17 -> if (experimental) 66 else 255     // 靠右
-            20 -> if (experimental) 178 else 255    // 驶出高速
+            1 -> 65                                   // 直行
+            2 -> 70                                   // 左转（实车确认）
+            3 -> 67                                   // 右转（实车确认）
+            4 -> 71                                   // 左前
+            5 -> 66                                   // 右前
+            6 -> 69                                   // 左后
+            7 -> 68                                   // 右后
+            8 -> 72                                   // 掉头
+            10, 18, 19 -> 65                          // 途经点/直行扩展
+            13 -> 112                                 // 目的地
+            16 -> 66                                  // 服务区（待实车复核）
+            11 -> if (experimental) 96 else 255       // 进入环岛
+            12 -> if (experimental) 97 else 255       // 离开环岛
+            9 -> if (experimental) 96 else 255        // 环岛
+            14 -> if (experimental) 212 else 255      // 收费站
+            15 -> if (experimental) 178 else 255      // 驶出匝道
+            17 -> if (experimental) 66 else 255       // 靠右
+            20 -> if (experimental) 178 else 255      // 驶出高速
             else -> 255
         }
     }

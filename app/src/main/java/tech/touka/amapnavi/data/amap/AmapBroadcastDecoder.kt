@@ -58,7 +58,9 @@ class AmapBroadcastDecoder : BroadcastReceiver() {
                 // 否则 tbtTurnType 归零会让仪表在"转向箭头"与"罗盘"之间来回切换。
                 val iconNow = intent.getIntExtra("ICON", 0).takeIf { it > 0 }
                     ?: intent.getIntExtra(AmapContract.EXTRA_TURN_TYPE, 0).takeIf { it > 0 }
-                val navValidNow = readNavValid(intent, default = true)
+                // TYPE: 0=导航、1=模拟、2=巡航。巡航态无转向(ICON=0)不应判为导航，否则误发 255。
+                val navValidNow = if (intent.getIntExtra("TYPE", 0) == 2) false
+                    else readNavValid(intent, default = true)
                 val tbtTurnType = iconNow ?: if (navValidNow) current.tbtTurnType else 0
                 val roadCate = readRoadCate(intent)
                 val routeRemainDistance = intent.getIntExtra(
@@ -98,7 +100,7 @@ class AmapBroadcastDecoder : BroadcastReceiver() {
                 val cameraId = readCameraId(intent, current.cameraId)
 
                 _naviStateFlow.value = current.copy(
-                    navValid = readNavValid(intent, default = true),
+                    navValid = navValidNow,
                     currentRoadName = currentRoadName,
                     nextRoadName = nextRoadName,
                     segRemainTime = segRemainTime,
