@@ -25,7 +25,7 @@
                 android:background="#333333"
                 android:text="通用参数"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_body" />
 
             <Button
                 android:id="@+id/btn_nav_tab_nav"
@@ -36,7 +36,7 @@
                 android:background="#1976D2"
                 android:text="领航参数"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_body" />
 
             <Button
                 android:id="@+id/btn_nav_tab_overtake"
@@ -47,7 +47,7 @@
                 android:background="#333333"
                 android:text="超车参数"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_body" />
         </LinearLayout>
 
         <!-- 车道领航策略 -->
@@ -56,7 +56,7 @@
             android:layout_height="wrap_content"
             android:text="车道级领航策略"
             android:textColor="#00E676"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_large"
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
@@ -124,7 +124,7 @@
             android:layout_height="wrap_content"
             android:text="领航模式"
             android:textColor="#00E676"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_large"
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
@@ -174,7 +174,7 @@
             android:layout_height="wrap_content"
             android:text="匝道自适应平滑减速系统"
             android:textColor="#00E676"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_large"
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
@@ -222,7 +222,7 @@
                     android:gravity="center"
                     android:text="400"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp" />
+                    android:textSize="@dimen/text_large" />
 
                 <Button
                     android:id="@+id/btn_plus_ramp_dist"
@@ -262,7 +262,7 @@
                     android:gravity="center"
                     android:text="60"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp" />
+                    android:textSize="@dimen/text_large" />
 
                 <Button
                     android:id="@+id/btn_plus_ramp_speed"
@@ -288,7 +288,7 @@
                 android:background="#1976D2"
                 android:text="保存配置"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp" />
+                android:textSize="@dimen/text_body" />
 
             <Button
                 android:id="@+id/btn_back_nav"
@@ -299,7 +299,7 @@
                 android:background="#333333"
                 android:text="返回仪表"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp" />
+                android:textSize="@dimen/text_body" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

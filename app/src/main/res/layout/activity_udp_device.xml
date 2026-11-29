@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:text="AmapNavi-Reborn"
             android:textColor="@color/text_primary"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_large"
             android:textStyle="bold" />
 
         <TextView
@@ -29,7 +29,7 @@
             android:layout_marginStart="12dp"
             android:text="高德已连接"
             android:textColor="@color/navi_blue"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
 
         <TextView
             android:id="@+id/tv_device_header_c3"
@@ -38,7 +38,7 @@
             android:layout_marginStart="10dp"
             android:text="C3 设备管理"
             android:textColor="@color/text_primary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
     </LinearLayout>
 
     <!-- 2. 顶部统一操作栏 (Action Bar) -->
@@ -58,7 +58,7 @@
             android:layout_marginStart="6dp"
             android:text="局域网 Comma 3 硬件探测"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
 
         <Button
@@ -68,7 +68,7 @@
             android:background="#1976D2"
             android:text="重新扫描"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_body"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
 
@@ -81,7 +81,7 @@
             android:minWidth="64dp"
             android:text="返回仪表"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
     </LinearLayout>
 
     <!-- 3. 卡片式状态指示 (Card Panel) -->
@@ -99,7 +99,7 @@
             android:layout_height="wrap_content"
             android:text="正在 5510 端口监听局域网 C3 遥测节点..."
             android:textColor="#00E676"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
     </LinearLayout>
 
     <!-- 3.5 手动 IP 绑定 -->
@@ -120,7 +120,7 @@
             android:singleLine="true"
             android:textColor="#FFFFFF"
             android:textColorHint="#888888"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:background="#1A1A1A"
             android:padding="8dp" />
 
@@ -132,7 +132,7 @@
             android:background="#43A047"
             android:text="连接"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
     </LinearLayout>
 
     <!-- 4. 卡片式设备列表 (Card ListView) -->
@@ -159,5 +159,5 @@
         android:layout_marginTop="6dp"
         android:text="提示：车机与 Comma 3 需连入同一车载 Wi-Fi 热点。点击列表条目即可一键锁定通信链路。"
         android:textColor="#888888"
-        android:textSize="12sp" />
+        android:textSize="@dimen/text_small" />
 </LinearLayout>

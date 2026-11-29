@@ -25,7 +25,7 @@
                 android:background="#333333"
                 android:text="通用参数"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_body" />
 
             <Button
                 android:id="@+id/btn_over_tab_nav"
@@ -36,7 +36,7 @@
                 android:background="#333333"
                 android:text="领航参数"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_body" />
 
             <Button
                 android:id="@+id/btn_over_tab_overtake"
@@ -47,7 +47,7 @@
                 android:background="#1976D2"
                 android:text="超车参数"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textSize="@dimen/text_body" />
         </LinearLayout>
 
         <!-- 超车模式单选面板 (激进 / 常规 / 保守) -->
@@ -56,7 +56,7 @@
             android:layout_height="wrap_content"
             android:text="超车模式设置"
             android:textColor="#00E676"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_large"
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
@@ -129,7 +129,7 @@
             android:layout_height="wrap_content"
             android:text="侧向安全与激光雷达阈值"
             android:textColor="#00E676"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_large"
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
@@ -184,7 +184,7 @@
                     android:gravity="center"
                     android:text="10.0"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp" />
+                    android:textSize="@dimen/text_large" />
 
                 <Button
                     android:id="@+id/btn_plus_rear_thresh"
@@ -231,7 +231,7 @@
                     android:gravity="center"
                     android:text="4.0"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp" />
+                    android:textSize="@dimen/text_large" />
 
                 <Button
                     android:id="@+id/btn_plus_vrel_time"
@@ -256,7 +256,7 @@
             android:layout_height="wrap_content"
             android:text="反向变道防横跳冷却锁定"
             android:textColor="#00E676"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_large"
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
@@ -296,7 +296,7 @@
                     android:gravity="center"
                     android:text="20"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp" />
+                    android:textSize="@dimen/text_large" />
 
                 <Button
                     android:id="@+id/btn_plus_cooldown"
@@ -329,7 +329,7 @@
                 android:background="#1976D2"
                 android:text="保存配置"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp" />
+                android:textSize="@dimen/text_body" />
 
             <Button
                 android:id="@+id/btn_back_overtake"
@@ -340,7 +340,7 @@
                 android:background="#333333"
                 android:text="返回仪表"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp" />
+                android:textSize="@dimen/text_body" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>
