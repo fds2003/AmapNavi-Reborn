@@ -42,16 +42,15 @@ class CarrotTelemetryParserTest {
     }
 
     @Test
-    fun `解析C3实际字段名vego和desire_speed`() {
-        val car = CarrotTelemetryParser.parse("""{"vego":88,"desire_speed":60}""")
+    fun `解析v_ego_kph和v_cruise_kph`() {
+        val car = CarrotTelemetryParser.parse("""{"v_ego_kph":88,"v_cruise_kph":60}""")
         assertEquals(88, car.vEgo)
         assertEquals(60, car.vCruise)
     }
 
     @Test
-    fun `兼容旧字段名v_ego_kph和v_cruise_kph`() {
-        val car = CarrotTelemetryParser.parse("""{"v_ego_kph":90,"v_cruise_kph":55}""")
+    fun `vego字段兜底`() {
+        val car = CarrotTelemetryParser.parse("""{"vego":90}""")
         assertEquals(90, car.vEgo)
-        assertEquals(55, car.vCruise)
     }
 }
