@@ -238,6 +238,7 @@ class OvertakeStateMachine(
         }
 
         if (car.atcState == 3) {
+            onSound(SoundEvent.LANE_CHANGE_OK)
             state = OvertakeState.FINISHING
             stateSinceMs = now
             message = "收到变道完成反馈(atc_state=3)"
@@ -256,7 +257,6 @@ class OvertakeStateMachine(
         }
     }
     private fun handleFinishing(settings: OvertakeSettings, now: Long) {
-        onSound(SoundEvent.LANE_CHANGE_OK)
         cooldownUntilMs = now + settings.standardCooldownMs
         state = OvertakeState.COOLDOWN
         stateSinceMs = now

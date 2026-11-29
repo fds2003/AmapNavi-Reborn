@@ -214,8 +214,8 @@ class OvertakeStateMachineTest {
         assertEquals(OvertakeState.COOLDOWN, st.state)
         assertEquals(1, cancels.size)
         assertTrue(sounds.contains(SoundEvent.LANE_CHANGE_CANCEL))
-        assertTrue(!sounds.contains(SoundEvent.LANE_CHANGE_OK),
-            "Timed out lane change MUST NOT play success audio!")
+        assertTrue("Timed out lane change MUST NOT play success audio!",
+            !sounds.contains(SoundEvent.LANE_CHANGE_OK))
     }
 
     @Test
