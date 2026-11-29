@@ -28,6 +28,7 @@ class UdpDeviceActivity : AppCompatActivity() {
     private lateinit var btnScan: Button
     private lateinit var etManualIp: EditText
     private lateinit var btnManualConnect: Button
+    private lateinit var tvHeaderNavi: TextView
     private var isScanning = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +45,7 @@ class UdpDeviceActivity : AppCompatActivity() {
         btnScan = findViewById(R.id.btn_scan_toggle)
         etManualIp = findViewById(R.id.et_manual_ip)
         btnManualConnect = findViewById(R.id.btn_manual_connect)
+        tvHeaderNavi = findViewById(R.id.tv_device_header_navi)
 
         btnManualConnect.setOnClickListener {
             val ip = etManualIp.text.toString().trim()
@@ -125,6 +127,17 @@ class UdpDeviceActivity : AppCompatActivity() {
                 if (dev != null) {
                     addOrUpdateDevice(dev)
                 }
+            }
+        }
+
+        // 3. 动态更新高德连接状态（此前硬编码"已连接"误导）
+        scope.launch {
+            engine.naviStateFlow.collect { navi ->
+                if (isFinishing || isDestroyed) return@collect
+                tvHeaderNavi.text = if (navi.navValid) "高德已连接" else "高德未连接"
+                tvHeaderNavi.setTextColor(
+                    if (navi.navValid) 0xFF2196F3.toInt() else 0xFF888888.toInt()
+                )
             }
         }
     }
