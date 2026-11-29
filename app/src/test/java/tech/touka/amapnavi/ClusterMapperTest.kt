@@ -180,6 +180,28 @@ class ClusterMapperTest {
     }
 
     @Test
+    fun `绿灯优先用greenLightSeconds而非红灯倒计时`() {
+        val navi = NaviState(
+            nextRoadName = "机场高速",
+            trafficLightSeconds = 0,
+            trafficLightStatus = 2,
+            greenLightSeconds = 25
+        )
+        assertEquals("[绿灯 25s] 机场高速", ClusterMapper.buildText(navi))
+    }
+
+    @Test
+    fun `绿灯greenLightSeconds缺失时回退trafficLightSeconds`() {
+        val navi = NaviState(
+            nextRoadName = "机场高速",
+            trafficLightSeconds = 12,
+            trafficLightStatus = 2,
+            greenLightSeconds = -1
+        )
+        assertEquals("[绿灯 12s] 机场高速", ClusterMapper.buildText(navi))
+    }
+
+    @Test
     fun `下一道路为空时回退当前道路`() {
         val navi = NaviState(currentRoadName = "华南快速", nextRoadName = "", trafficLightSeconds = -1)
         assertEquals("华南快速", ClusterMapper.buildText(navi))

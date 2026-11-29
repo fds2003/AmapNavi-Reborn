@@ -194,11 +194,14 @@ object ClusterMapper {
         val road = navi.nextRoadName.ifBlank { navi.currentRoadName }.ifBlank { "" }
 
         val prefix = when {
-            includeTrafficLight && navi.trafficLightStatus != 0 && navi.trafficLightSeconds >= 0 -> {
+            includeTrafficLight && navi.trafficLightStatus != 0 -> {
                 when (navi.trafficLightStatus) {
-                    1 -> "[红灯 ${navi.trafficLightSeconds}s] "
-                    2, 4 -> "[绿灯 ${navi.trafficLightSeconds}s] "
-                    3 -> "[黄灯 ${navi.trafficLightSeconds}s] "
+                    1 -> if (navi.trafficLightSeconds >= 0) "[红灯 ${navi.trafficLightSeconds}s] " else ""
+                    2, 4 -> {
+                        val gs = if (navi.greenLightSeconds >= 0) navi.greenLightSeconds else navi.trafficLightSeconds
+                        if (gs >= 0) "[绿灯 ${gs}s] " else ""
+                    }
+                    3 -> if (navi.trafficLightSeconds >= 0) "[黄灯 ${navi.trafficLightSeconds}s] " else ""
                     else -> ""
                 }
             }

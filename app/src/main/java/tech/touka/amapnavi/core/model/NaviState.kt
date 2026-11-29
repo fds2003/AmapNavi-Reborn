@@ -27,6 +27,8 @@ data class NaviState(
     val cameraId: String = "",                  // 电子眼编号
     val trafficLightSeconds: Int = -1,          // 红绿灯倒计时秒数 (-1 表示无信号灯)
     val trafficLightStatus: Int = 0,            // 信号灯状态 (1:红 2:绿 3:黄)
+    val greenLightSeconds: Int = -1,            // 绿灯倒计时秒数 (-1 无，来自 60073 greenLightLastSecond)
+    val waitRound: Int = 0,                     // 等待轮次 (0 首轮，来自 60073 waitRound)
     val driveWayRaw: String = "",               // 车道原始字符串 (如 "s|s|S|X")
     val suggestLanes: List<Int> = emptyList(),  // 推荐车道索引 (0-based)
     val disableLanes: List<Int> = emptyList(),  // 禁行车道索引 (0-based)

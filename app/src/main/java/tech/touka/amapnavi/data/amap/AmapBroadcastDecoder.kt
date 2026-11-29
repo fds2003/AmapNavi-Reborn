@@ -182,6 +182,9 @@ class AmapBroadcastDecoder : BroadcastReceiver() {
                 val trafficLightSeconds = intent.getIntExtra("redLightCountDownSeconds", -1).takeIf { it >= 0 }
                     ?: intent.getIntExtra(AmapContract.EXTRA_TRAFFIC_LIGHT_SECONDS, -1)
                 val trafficLightStatus = intent.getIntExtra("trafficLightStatus", 0)
+                val greenLightSeconds = intent.getIntExtra("greenLightLastSecond", -1).takeIf { it >= 0 }
+                    ?: current.greenLightSeconds
+                val waitRound = intent.getIntExtra("waitRound", current.waitRound)
                 val routeRemainDistance = intent.getIntExtra(
                     AmapContract.EXTRA_ROUTE_REMAIN_DIS, current.routeRemainDistance
                 )
@@ -221,6 +224,8 @@ class AmapBroadcastDecoder : BroadcastReceiver() {
                     roadCate = roadCate,
                     trafficLightSeconds = trafficLightSeconds,
                     trafficLightStatus = trafficLightStatus,
+                    greenLightSeconds = greenLightSeconds,
+                    waitRound = waitRound,
                     nowMs = nowMs,
                     previous = _naviStateFlow.value,
                     routeRemainDistance = routeRemainDistance,
