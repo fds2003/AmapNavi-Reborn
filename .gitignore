@@ -17,3 +17,7 @@ captures/
 # 车机日志备份与工作流临时目录
 /logs/
 /.spec-workflow/
+
+# JVM 崩溃日志
+hs_err_pid*.log
+replay_pid*.log
