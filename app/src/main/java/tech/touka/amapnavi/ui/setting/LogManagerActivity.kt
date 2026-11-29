@@ -11,7 +11,10 @@ import android.widget.*
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collect
 import tech.touka.amapnavi.R
+import tech.touka.amapnavi.data.relay.RelayEngine
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
@@ -23,12 +26,14 @@ class LogManagerActivity : AppCompatActivity() {
 
     private var currentType = "app" // "app" or "overtake"
     private var selectedFile: File? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private lateinit var tvCurrentLogName: TextView
     private lateinit var tvLogContent: TextView
     private lateinit var lvFiles: ListView
     private lateinit var btnTabApp: Button
     private lateinit var btnTabOvertake: Button
+    private lateinit var tvHeaderNavi: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +41,20 @@ class LogManagerActivity : AppCompatActivity() {
 
         initViews()
         loadLogFiles()
+        observeNaviStatus()
+    }
+
+    private fun observeNaviStatus() {
+        val engine = RelayEngine.get(this)
+        scope.launch {
+            engine.naviStateFlow.collect { navi ->
+                if (isFinishing || isDestroyed) return@collect
+                tvHeaderNavi.text = if (navi.navValid) "高德已连接" else "高德未连接"
+                tvHeaderNavi.setTextColor(
+                    if (navi.navValid) 0xFF2196F3.toInt() else 0xFF888888.toInt()
+                )
+            }
+        }
     }
 
     private fun initViews() {
@@ -44,6 +63,7 @@ class LogManagerActivity : AppCompatActivity() {
         lvFiles = findViewById(R.id.lv_log_files)
         btnTabApp = findViewById(R.id.btn_tab_app_log)
         btnTabOvertake = findViewById(R.id.btn_tab_overtake_log)
+        tvHeaderNavi = findViewById(R.id.tv_log_header_navi)
 
         findViewById<Button>(R.id.btn_log_back).setOnClickListener { finish() }
         findViewById<Button>(R.id.btn_log_refresh).setOnClickListener { loadLogFiles() }
@@ -159,5 +179,10 @@ class LogManagerActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Toast.makeText(this, "分享失败: ${e.message}", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
     }
 }
