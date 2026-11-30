@@ -55,6 +55,14 @@ class RelayEngine private constructor(context: Context) {
         private const val RAMP_PLAN_START_DISTANCE_M = 500
         private const val TELEMETRY_TIMEOUT_MS = 1500L
 
+        /**
+         * 绿灯末段上升沿：绿灯剩余秒数从 >5 降到 1..5（进入最后 5 秒）时返回 true。
+         * 用于「绿灯即将结束」声音提醒，让驾驶员提前准备起步。
+         */
+        fun isGreenEndEdge(prevStatus: Int, prevSeconds: Int, curStatus: Int, curSeconds: Int): Boolean =
+            prevStatus in listOf(2, 4) && curStatus in listOf(2, 4) &&
+                prevSeconds > 5 && curSeconds in 1..5
+
         @Volatile
         private var instance: RelayEngine? = null
 
@@ -169,6 +177,7 @@ class RelayEngine private constructor(context: Context) {
 
     private var trafficLightMonitorJob: Job? = null
     private var lastTrafficLightStatus = 0
+    private var lastGreenLightSeconds = 0
 
     /** 侧后盲区/侧向来车提醒（方案 A）：carStateFlow 上监测，上升沿发声。 */
     private var sideReminderJob: Job? = null
@@ -313,7 +322,12 @@ class RelayEngine private constructor(context: Context) {
                 if (previous == 1 && navi.trafficLightStatus == 2) {
                     soundEngine.play(SoundEvent.TRAFFIC_SIGN_GREEN)
                 }
+                // 绿灯末段提醒：剩余从 >5s 降到 1..5s 时提醒一次
+                if (isGreenEndEdge(previous, lastGreenLightSeconds, navi.trafficLightStatus, navi.greenLightSeconds)) {
+                    soundEngine.play(SoundEvent.TRAFFIC_SIGN_GREEN)
+                }
                 lastTrafficLightStatus = navi.trafficLightStatus
+                lastGreenLightSeconds = navi.greenLightSeconds
             }
         }
     }
