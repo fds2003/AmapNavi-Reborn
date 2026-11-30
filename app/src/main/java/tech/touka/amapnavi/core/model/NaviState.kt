@@ -25,6 +25,8 @@ data class NaviState(
     val routeRemainTrafficLightNum: Int = 0,    // 全程剩余红绿灯数
     val cameraType: Int = -1,                   // 电子眼类型，-1 无效
     val cameraId: String = "",                  // 电子眼编号
+    val sapaDist: Int = -1,                     // 最近服务区/收费站距离(米)，-1 无
+    val sapaName: String = "",                  // 服务区/收费站名称
     val trafficLightSeconds: Int = -1,          // 红绿灯倒计时秒数 (-1 表示无信号灯)
     val trafficLightStatus: Int = 0,            // 信号灯状态 (1:红 2:绿 3:黄)
     val greenLightSeconds: Int = -1,            // 绿灯倒计时秒数 (-1 无，来自 60073 greenLightLastSecond)

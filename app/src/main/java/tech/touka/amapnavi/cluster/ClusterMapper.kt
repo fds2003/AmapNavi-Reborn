@@ -207,7 +207,16 @@ object ClusterMapper {
                     else -> ""
                 }
             }
-            navi.cameraType >= 0 && navi.cameraDistance in 1..500 -> "[测速 ${navi.cameraDistance}m] "
+            navi.cameraType >= 0 && navi.cameraDistance in 1..500 -> {
+                val label = when (navi.cameraType) {
+                    1 -> "压线抓拍"
+                    2 -> "应急车道抓拍"
+                    3 -> "区间测速"
+                    else -> "测速"
+                }
+                "[$label ${navi.cameraDistance}m] "
+            }
+            navi.sapaDist in 1..50_000 -> "[服务区 ${navi.sapaDist / 1000}km] "
             else -> ""
         }
 

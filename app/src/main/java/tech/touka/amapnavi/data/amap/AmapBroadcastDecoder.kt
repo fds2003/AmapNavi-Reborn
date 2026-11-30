@@ -98,6 +98,8 @@ class AmapBroadcastDecoder : BroadcastReceiver() {
                 )
                 val cameraType = intent.getIntExtra(AmapContract.EXTRA_CAMERA_TYPE, current.cameraType)
                 val cameraId = readCameraId(intent, current.cameraId)
+                val sapaDist = intent.getIntExtra("SAPA_DIST", current.sapaDist).takeIf { it >= 0 } ?: current.sapaDist
+                val sapaName = safeStringExtra(intent, "SAPA_NAME") ?: current.sapaName
 
                 _naviStateFlow.value = current.copy(
                     navValid = navValidNow,
@@ -114,6 +116,8 @@ class AmapBroadcastDecoder : BroadcastReceiver() {
                     routeRemainTrafficLightNum = routeRemainTrafficLightNum,
                     cameraType = cameraType,
                     cameraId = cameraId,
+                    sapaDist = sapaDist,
+                    sapaName = sapaName,
                     roadSpeedLimit = roadLimitSpeed,
                     cameraSpeedLimit = cameraSpeedLimit,
                     cameraDistance = cameraDistance,
@@ -214,6 +218,8 @@ class AmapBroadcastDecoder : BroadcastReceiver() {
                 )
                 val cameraType = intent.getIntExtra(AmapContract.EXTRA_CAMERA_TYPE, current.cameraType)
                 val cameraId = readCameraId(intent, current.cameraId)
+                val sapaDist = intent.getIntExtra("SAPA_DIST", current.sapaDist).takeIf { it >= 0 } ?: current.sapaDist
+                val sapaName = safeStringExtra(intent, "SAPA_NAME") ?: current.sapaName
                 _naviStateFlow.value = AmapBroadcastCodec.decode(
                     driveWayRaw = driveWayRaw,
                     roadLimitSpeed = roadLimitSpeed,
@@ -241,7 +247,9 @@ class AmapBroadcastDecoder : BroadcastReceiver() {
                     trafficLightNum = trafficLightNum,
                     routeRemainTrafficLightNum = routeRemainTrafficLightNum,
                     cameraType = cameraType,
-                    cameraId = cameraId
+                    cameraId = cameraId,
+                    sapaDist = sapaDist,
+                    sapaName = sapaName
                 )
             }
         }

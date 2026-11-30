@@ -38,7 +38,9 @@ object AmapBroadcastCodec {
         trafficLightNum: Int = previous.trafficLightNum,
         routeRemainTrafficLightNum: Int = previous.routeRemainTrafficLightNum,
         cameraType: Int = previous.cameraType,
-        cameraId: String = previous.cameraId
+        cameraId: String = previous.cameraId,
+        sapaDist: Int = previous.sapaDist,
+        sapaName: String = previous.sapaName
     ): NaviState {
         val parsed = LaneWayParser.parse(driveWayRaw)
         return previous.copy(
@@ -56,6 +58,8 @@ object AmapBroadcastCodec {
             routeRemainTrafficLightNum = routeRemainTrafficLightNum,
             cameraType = cameraType,
             cameraId = cameraId,
+            sapaDist = sapaDist,
+            sapaName = sapaName,
             roadSpeedLimit = roadLimitSpeed,
             cameraSpeedLimit = cameraSpeedLimit,
             cameraDistance = cameraDistance,

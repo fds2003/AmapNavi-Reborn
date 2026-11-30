@@ -418,11 +418,41 @@ class ClusterMapperTest {
     fun `文本行带测速提示`() {
         val navi = NaviState(
             nextRoadName = "机场高速",
-            cameraType = 1,
+            cameraType = 0,
             cameraDistance = 300,
             trafficLightSeconds = -1
         )
         assertEquals("[测速 300m] 机场高速", ClusterMapper.buildText(navi))
+    }
+
+    @Test
+    fun `测速摄像头按类型分类显示`() {
+        fun text(cameraType: Int) = ClusterMapper.buildText(
+            NaviState(nextRoadName = "机场高速", cameraType = cameraType, cameraDistance = 300, trafficLightSeconds = -1)
+        )
+        assertEquals("[测速 300m] 机场高速", text(0))        // 定点测速
+        assertEquals("[压线抓拍 300m] 机场高速", text(1))     // 压线抓拍
+        assertEquals("[应急车道抓拍 300m] 机场高速", text(2)) // 应急车道抓拍
+        assertEquals("[区间测速 300m] 机场高速", text(3))     // 区间测速起点
+        assertEquals("[测速 300m] 机场高速", text(24))        // 未知类型回退
+    }
+
+    @Test
+    fun `接近服务区显示提醒`() {
+        val navi = NaviState(nextRoadName = "机场高速", sapaDist = 12000, trafficLightSeconds = -1)
+        assertEquals("[服务区 12km] 机场高速", ClusterMapper.buildText(navi))
+    }
+
+    @Test
+    fun `服务区过远不显示`() {
+        val navi = NaviState(nextRoadName = "机场高速", sapaDist = 80000, trafficLightSeconds = -1)
+        assertEquals("机场高速", ClusterMapper.buildText(navi))
+    }
+
+    @Test
+    fun `无服务区不显示`() {
+        val navi = NaviState(nextRoadName = "机场高速", sapaDist = -1, trafficLightSeconds = -1)
+        assertEquals("机场高速", ClusterMapper.buildText(navi))
     }
 
     @Test
