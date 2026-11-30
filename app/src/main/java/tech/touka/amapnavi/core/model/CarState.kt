@@ -22,6 +22,7 @@ data class CarState(
     val drel: Float = 0f,                   // 前车纵向相对距离 (米)
     val vrel: Float = 0f,                   // 前车相对速度 (km/h，C3 实发单位，负值表示逼近)
     val vLead: Int = 0,                     // 前车绝对车速 (km/h)
+    val leadAccel: Float = 0f,              // 前车加速度 (m/s²，C3 lead_accel)
 
     // 目标侧前角雷达盲区 (C3 l_front_blind / r_front_blind)
     val leftFrontBlind: Boolean = false,    // 左前角雷达盲区报警
@@ -34,6 +35,8 @@ data class CarState(
     val rightLead: Boolean = false,         // 右侧目标车道有前车
     val rightLeadDistance: Float = 0f,      // 右侧前车距离 (米)
     val rightLeadVrel: Float = 0f,          // 右侧前车相对速度 (km/h)
+    val leftLeadVlead: Int = 0,             // 左侧前车绝对速度 (km/h，C3 l_vlead)
+    val rightLeadVlead: Int = 0,            // 右侧前车绝对速度 (km/h，C3 r_vlead)
 
     // 盲区与毫米波雷达 (BSD)
     val leftBlindspot: Boolean = false,     // 左侧盲区毫米波是否报警

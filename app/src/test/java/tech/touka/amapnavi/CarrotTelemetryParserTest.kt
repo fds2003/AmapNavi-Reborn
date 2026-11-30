@@ -53,4 +53,12 @@ class CarrotTelemetryParserTest {
         val car = CarrotTelemetryParser.parse("""{"vego":90}""")
         assertEquals(90, car.vEgo)
     }
+
+    @Test
+    fun `解析前车加速度和左右前车速度`() {
+        val car = CarrotTelemetryParser.parse("""{"lead_accel":1.5,"l_vlead":80,"r_vlead":75}""")
+        assertEquals(1.5f, car.leadAccel, 0.01f)
+        assertEquals(80, car.leftLeadVlead)
+        assertEquals(75, car.rightLeadVlead)
+    }
 }

@@ -28,14 +28,17 @@ object CarrotTelemetryParser {
             leftLead = scanBool(payload, "\"l_lead\":", false),
             leftLeadDistance = scanFloat(payload, "\"l_drel\":", 0.0f),
             leftLeadVrel = scanFloat(payload, "\"l_vrel\":", 0.0f),
+            leftLeadVlead = scanInt(payload, "\"l_vlead\":", 0),
             rightLead = scanBool(payload, "\"r_lead\":", false),
             rightLeadDistance = scanFloat(payload, "\"r_drel\":", 0.0f),
             rightLeadVrel = scanFloat(payload, "\"r_vrel\":", 0.0f),
+            rightLeadVlead = scanInt(payload, "\"r_vlead\":", 0),
 
             lead1 = scanBool(payload, "\"lead1\":", false),
             drel = scanFloat(payload, "\"drel\":", 0.0f),
             vrel = scanFloat(payload, "\"vrel\":", 0.0f),
             vLead = scanFloat(payload, "\"vlead\":", 0.0f).toInt(),
+            leadAccel = scanFloat(payload, "\"lead_accel\":", 0.0f),
 
             leftBlindspot = scanBool(payload, "\"left_blindspot\":", false),
             rightBlindspot = scanBool(payload, "\"right_blindspot\":", false),
@@ -118,6 +121,9 @@ object CarrotTelemetryParser {
             drel = json.optDouble("drel", 0.0).toFloat(),
             vrel = json.optDouble("vrel", 0.0).toFloat(),
             vLead = json.optDouble("vlead", 0.0).toInt(),
+            leadAccel = json.optDouble("lead_accel", 0.0).toFloat(),
+            leftLeadVlead = json.optInt("l_vlead", 0),
+            rightLeadVlead = json.optInt("r_vlead", 0),
 
             leftBlindspot = json.optBoolean("left_blindspot", false),
             rightBlindspot = json.optBoolean("right_blindspot", false),
