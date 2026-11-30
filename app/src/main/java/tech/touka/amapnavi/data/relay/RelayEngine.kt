@@ -2,6 +2,7 @@ package tech.touka.amapnavi.data.relay
 
 import android.content.Context
 import android.content.IntentFilter
+import android.os.Environment
 import android.os.SystemClock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +15,10 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import tech.touka.amapnavi.core.event.LaneAction
 import tech.touka.amapnavi.core.event.OvertakeStatus
 import tech.touka.amapnavi.core.event.SoundEvent
@@ -28,6 +33,7 @@ import tech.touka.amapnavi.cluster.RepoClusterSettings
 import tech.touka.amapnavi.data.amap.AmapBroadcastDecoder
 import tech.touka.amapnavi.data.amap.AmapContract
 import tech.touka.amapnavi.data.prefs.UserSettingsRepository
+import tech.touka.amapnavi.data.recorder.DriveRecorder
 import tech.touka.amapnavi.data.udp.C3Device
 import tech.touka.amapnavi.data.udp.CarrotTelemetryParser
 import tech.touka.amapnavi.data.udp.CarrotUdpClient
@@ -190,6 +196,7 @@ class RelayEngine private constructor(context: Context) {
     /** 遥测心跳：tick 只在收包时运行，断流必须由独立线程发现 */
     private val telemetryWatchdog = TelemetryWatchdog(TELEMETRY_TIMEOUT_MS)
     private var telemetryWatchdogJob: Job? = null
+    private var driveRecorderJob: Job? = null
 
     /** 启动中继；重复调用幂等。 */
     fun start() {
@@ -208,6 +215,7 @@ class RelayEngine private constructor(context: Context) {
         startTrafficLightMonitor()
         startSideReminderMonitor()
         startTelemetryWatchdog()
+        startDriveRecorder()
         gpsHeadingProvider.start()
         scope.launch {
             decoder.naviStateFlow.collect {
@@ -363,6 +371,37 @@ class RelayEngine private constructor(context: Context) {
         _overtakeStatusFlow.value = stateMachine.tick(car, navi, settings)
 
         updateRampSpeed(car, navi)
+    }
+
+    /**
+     * 行车数据记录：每 1 秒落盘一行 CSV 到 /sdcard/logs/drive/，供事后回放分析。
+     */
+    private fun startDriveRecorder() {
+        if (driveRecorderJob?.isActive == true) return
+        driveRecorderJob = scope.launch {
+            try {
+                val base = File(Environment.getExternalStorageDirectory(), "logs")
+                val dir = File(base, "drive")
+                if (!dir.exists()) dir.mkdirs()
+                val date = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                val file = File(dir, "drive_$date.csv")
+                if (!file.exists()) file.appendText(DriveRecorder.header() + "\n")
+                while (isActive) {
+                    try {
+                        file.appendText(
+                            DriveRecorder.formatCsvLine(
+                                System.currentTimeMillis(), _carStateFlow.value, decoder.naviStateFlow.value
+                            ) + "\n"
+                        )
+                    } catch (_: Exception) {
+                        // 写盘失败不阻断
+                    }
+                    delay(1000L)
+                }
+            } catch (_: Exception) {
+                // 落盘目录创建失败则放弃记录
+            }
+        }
     }
 
     /**
