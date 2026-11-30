@@ -168,6 +168,18 @@ class ClusterMapperTest {
     }
 
     @Test
+    fun `红灯首轮不显示轮次`() {
+        val navi = NaviState(nextRoadName = "机场高速", trafficLightSeconds = 18, trafficLightStatus = 1, waitRound = 0)
+        assertEquals("[红灯 18s] 机场高速", ClusterMapper.buildText(navi))
+    }
+
+    @Test
+    fun `红灯第二轮显示轮次`() {
+        val navi = NaviState(nextRoadName = "机场高速", trafficLightSeconds = 18, trafficLightStatus = 1, waitRound = 1)
+        assertEquals("[红灯 18s 第2轮] 机场高速", ClusterMapper.buildText(navi))
+    }
+
+    @Test
     fun `绿灯和黄灯文本`() {
         assertEquals(
             "[绿灯 12s] 机场高速",

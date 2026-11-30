@@ -196,7 +196,9 @@ object ClusterMapper {
         val prefix = when {
             includeTrafficLight && navi.trafficLightStatus != 0 -> {
                 when (navi.trafficLightStatus) {
-                    1 -> if (navi.trafficLightSeconds >= 0) "[红灯 ${navi.trafficLightSeconds}s] " else ""
+                    1 -> if (navi.trafficLightSeconds >= 0) {
+                        if (navi.waitRound > 0) "[红灯 ${navi.trafficLightSeconds}s 第${navi.waitRound + 1}轮] " else "[红灯 ${navi.trafficLightSeconds}s] "
+                    } else ""
                     2, 4 -> {
                         val gs = if (navi.greenLightSeconds >= 0) navi.greenLightSeconds else navi.trafficLightSeconds
                         if (gs >= 0) "[绿灯 ${gs}s] " else ""
